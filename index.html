@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editor de correlatividades — Plan 2026 · Lic. en Psicología UNMdP</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --bg2: #efeee8; --bg3: #ffffff; --bg4: #fbfaf6;
+    --fg: #1f1f1d; --fg2: #565552; --fg3: #8c8b85; --fg4: #b8b6ad;
+    --border: rgba(28,28,26,0.10); --border2: rgba(28,28,26,0.18); --border3: rgba(28,28,26,0.28);
+    --info: #1559a0; --info-bg: #e6f0fb; --info-border: #c4dcf2;
+    --danger: #963131; --danger-bg: #fcebeb; --danger-border: #f1c8c8;
+    --success: #386d11; --success-bg: #ecf4dd; --success-border: #cee0a8;
+    --warning: #7e4c0a; --warning-bg: #faeeda; --warning-border: #ecd5a8;
+    --shadow-sm: 0 1px 2px rgba(20,20,18,0.04), 0 1px 3px rgba(20,20,18,0.06);
+    --shadow-md: 0 2px 4px rgba(20,20,18,0.06), 0 4px 10px rgba(20,20,18,0.08);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", system-ui, Roboto, "Inter", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15161a; --bg2: #1f2024; --bg3: #2a2b30; --bg4: #1a1b1f;
+      --fg: #ebebe6; --fg2: #b6b5af; --fg3: #82817b; --fg4: #5b5a55;
+      --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.18); --border3: rgba(255,255,255,0.28);
+      --info: #7eb3e6; --info-bg: #0d3a66; --info-border: #1a4d80;
+      --danger: #e89999; --danger-bg: #4a1818; --danger-border: #6b2a2a;
+      --success: #a4cf61; --success-bg: #1a3008; --success-border: #2d4a14;
+      --warning: #e6a142; --warning-bg: #3a2308; --warning-border: #5a3914;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.2);
+      --shadow-md: 0 2px 4px rgba(0,0,0,0.35), 0 4px 10px rgba(0,0,0,0.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.55; font-size: 15px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-feature-settings: "tnum", "ss01", "cv11"; padding: 32px 24px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 0.5px solid var(--border); }
+  header h1 { font-size: 26px; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.01em; line-height: 1.25; color: var(--fg); }
+  header p { font-size: 14.5px; color: var(--fg2); margin: 0 0 4px; }
+  header small { display: block; font-size: 12.5px; color: var(--fg3); margin-top: 4px; }
+  .howto { margin: 0 0 16px; background: var(--bg4); border: 0.5px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow-sm); }
+  .howto summary { cursor: pointer; padding: 13px 18px; font-size: 14px; font-weight: 600; color: var(--fg); list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none; }
+  .howto summary:hover { background: var(--bg2); }
+  .howto summary::-webkit-details-marker { display: none; }
+  .howto summary::after { content: "▾"; font-size: 12px; color: var(--fg3); transition: transform .2s; margin-left: 10px; font-weight: 400; }
+  .howto[open] summary::after { transform: rotate(180deg); }
+  .howto-content { padding: 6px 18px 18px; font-size: 13.5px; line-height: 1.7; color: var(--fg2); }
+  .howto-content ol { padding-left: 22px; margin: 8px 0; }
+  .howto-content li { margin-bottom: 7px; }
+  .howto-content li strong { color: var(--fg); font-weight: 600; }
+  .howto-content p { margin: 12px 0 0; padding-top: 12px; border-top: 0.5px solid var(--border); }
+  .howto-content code { font-family: var(--font-mono); font-size: 12.5px; padding: 1px 5px; background: var(--bg2); border-radius: 4px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; padding: 12px 14px; background: var(--bg4); border: 0.5px solid var(--border); border-radius: 10px; align-items: center; box-shadow: var(--shadow-sm); }
+  .toolbar-label { font-size: 11px; color: var(--fg3); margin-right: 4px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; }
+  .toolbar-divider { width: 1px; height: 18px; background: var(--border2); margin: 0 6px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font); font-size: 13px; font-weight: 500; padding: 7px 13px; background: var(--bg3); color: var(--fg); border: 0.5px solid var(--border2); border-radius: 7px; cursor: pointer; transition: background .15s, border-color .15s, transform .1s; }
+  .btn:hover { background: var(--bg2); border-color: var(--border3); }
+  .btn:active { transform: translateY(0.5px); }
+  .btn-primary { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+  .btn-primary:hover { background: var(--info-bg); border-color: var(--info); }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+  .btn-danger:hover { border-color: var(--danger); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .legend { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 16px; }
+  .leg-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; padding: 5px 11px; border-radius: 14px; background: var(--bg4); border: 0.5px solid var(--border); white-space: nowrap; color: var(--fg2); font-weight: 500; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .alerts { margin: 0 0 12px; }
+  .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-sm); }
+  .alert-warning { background: var(--warning-bg); color: var(--warning); border: 0.5px solid var(--warning-border); }
+  .alert-danger { background: var(--danger-bg); color: var(--danger); border: 0.5px solid var(--danger-border); }
+  .alert-success { background: var(--success-bg); color: var(--success); border: 0.5px solid var(--success-border); }
+  .alert-info { background: var(--info-bg); color: var(--info); border: 0.5px solid var(--info-border); }
+  svg#map { display: block; width: 100%; height: auto; background: var(--bg4); border: 0.5px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm); padding: 8px 0; }
+  .node text { dominant-baseline: central; pointer-events: none; user-select: none; font-family: var(--font); }
+  .node rect { stroke-width: 0.8; transition: stroke-width .15s, filter .15s; }
+  .node { cursor: pointer; transition: opacity .15s; }
+  .node:hover rect { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.10)); }
+  .node.dim { opacity: 0.22; }
+  .node.hi rect { stroke-width: 1.8; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.10)); }
+  .node.selected rect { stroke-width: 2.2; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); }
+  .node.is-main rect { stroke-width: 1.5; }
+  .node.is-main .code-text { font-weight: 600; }
+  .node.is-main.hi rect, .node.is-main.selected rect { stroke-width: 2.4; }
+  .bn-dot { fill: var(--fg2); opacity: 0.7; pointer-events: none; }
+  .arrow { fill: none; stroke: var(--fg3); stroke-width: 1.1; opacity: 0.20; transition: all .15s; }
+  .arrow.hi { stroke: var(--info); stroke-width: 1.8; opacity: 0.95; }
+  .arrow.dim { opacity: 0.05; }
+  .arrow.modified { stroke: var(--info); stroke-dasharray: 4 3; opacity: 0.7; }
+  .row-bg { fill: var(--bg2); opacity: 0.55; }
+  .row-label { font-size: 12px; font-weight: 600; fill: var(--fg2); font-family: var(--font); letter-spacing: 0.2px; }
+  .row-sublabel { font-size: 10.5px; fill: var(--fg3); font-family: var(--font); }
+  .panel { margin-top: 16px; padding: 18px 20px; border: 0.5px solid var(--border); border-radius: 10px; background: var(--bg4); font-size: 13.5px; box-shadow: var(--shadow-sm); }
+  .panel.empty { color: var(--fg3); font-style: italic; padding: 22px 20px; }
+  .panel .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--fg3); margin-bottom: 6px; font-weight: 600; }
+  .panel .name { font-weight: 600; font-size: 17px; margin-bottom: 12px; line-height: 1.35; color: var(--fg); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .panel .name .main-tag { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 11px; background: var(--info-bg); color: var(--info); border: 0.5px solid var(--info-border); letter-spacing: 0.3px; }
+  .panel .row { font-size: 12.5px; color: var(--fg2); margin-bottom: 6px; }
+  .editor-section { margin-top: 16px; padding-top: 14px; border-top: 0.5px solid var(--border); }
+  .editor-h { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--fg3); margin: 0 0 8px; font-weight: 600; }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; min-height: 28px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 5px 4px 11px; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: 14px; font-size: 12px; font-weight: 500; color: var(--fg); }
+  .chip-x { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: none; background: transparent; color: var(--fg3); cursor: pointer; border-radius: 50%; font-size: 16px; line-height: 1; padding: 0; transition: background .12s, color .12s; }
+  .chip-x:hover { background: var(--danger-bg); color: var(--danger); }
+  .chip.empty { color: var(--fg3); border-style: dashed; padding: 4px 11px; font-style: italic; font-weight: 400; background: transparent; }
+  .add-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select, input[type=text] { font-family: var(--font); font-size: 13px; padding: 8px 11px; background: var(--bg3); color: var(--fg); border: 0.5px solid var(--border2); border-radius: 7px; flex: 1; min-width: 0; transition: border-color .12s, box-shadow .12s; }
+  select { min-height: 36px; }
+  select:focus, input:focus { outline: none; border-color: var(--info); box-shadow: 0 0 0 3px var(--info-bg); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+  .stat { background: var(--bg4); padding: 12px 14px; border-radius: 9px; border: 0.5px solid var(--border); box-shadow: var(--shadow-sm); }
+  .stat-label { font-size: 11px; color: var(--fg3); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; font-weight: 600; }
+  .stat-value { font-size: 22px; font-weight: 600; color: var(--fg); letter-spacing: -0.01em; }
+  .stat-value.warn { color: var(--warning); }
+  .stat-value.danger { color: var(--danger); }
+  .modal-import { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+  .modal-import.show { display: flex; }
+  .modal-content { background: var(--bg); border: 0.5px solid var(--border); border-radius: 14px; padding: 24px; max-width: 540px; width: 100%; max-height: 80vh; display: flex; flex-direction: column; box-shadow: var(--shadow-md); }
+  .modal-content h3 { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+  .modal-content textarea { font-family: var(--font-mono); font-size: 12px; padding: 10px; background: var(--bg3); color: var(--fg); border: 0.5px solid var(--border2); border-radius: 7px; flex: 1; min-height: 220px; width: 100%; resize: vertical; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .tip { font-size: 12.5px; color: var(--fg3); margin-top: 16px; line-height: 1.7; padding: 14px 16px; background: var(--bg4); border: 0.5px solid var(--border); border-radius: 9px; }
+  .tip strong { color: var(--fg2); font-weight: 600; }
+  /* Color ramps for areas — light mode */
+  .c-purple rect { fill: #EEEDFE; stroke: #6661C9; }
+  .c-purple text { fill: #2F2872; }
+  .c-pink rect { fill: #FBEAF0; stroke: #C8456E; }
+  .c-pink text { fill: #631E36; }
+  .c-teal rect { fill: #E1F5EE; stroke: #168868; }
+  .c-teal text { fill: #064134; }
+  .c-coral rect { fill: #FAECE7; stroke: #BE4A23; }
+  .c-coral text { fill: #5C220F; }
+  .c-amber rect { fill: #FAEEDA; stroke: #A2620E; }
+  .c-amber text { fill: #532E04; }
+  .c-red rect { fill: #FCEBEB; stroke: #B23939; }
+  .c-red text { fill: #631818; }
+  .c-blue rect { fill: #E6F1FB; stroke: #1F71BD; }
+  .c-blue text { fill: #093863; }
+  .c-green rect { fill: #EAF3DE; stroke: #4D8517; }
+  .c-green text { fill: #1F4109; }
+  .c-gray rect { fill: #ECEAE3; stroke: #6F6E68; }
+  .c-gray text { fill: #38383A; }
+  @media (prefers-color-scheme: dark) {
+    .c-purple rect { fill: #322B7A; stroke: #AFA9EC; }
+    .c-purple text { fill: #DAD7FA; }
+    .c-pink rect { fill: #621D35; stroke: #ED93B1; }
+    .c-pink text { fill: #F7CDDB; }
+    .c-teal rect { fill: #07433A; stroke: #5DCAA5; }
+    .c-teal text { fill: #B5E8D7; }
+    .c-coral rect { fill: #621F0E; stroke: #F0997B; }
+    .c-coral text { fill: #F7CFBC; }
+    .c-amber rect { fill: #523003; stroke: #EF9F27; }
+    .c-amber text { fill: #FBD18A; }
+    .c-red rect { fill: #631616; stroke: #F09595; }
+    .c-red text { fill: #F9CFCF; }
+    .c-blue rect { fill: #0A3D6F; stroke: #85B7EB; }
+    .c-blue text { fill: #C4DDF6; }
+    .c-green rect { fill: #1F4108; stroke: #97C459; }
+    .c-green text { fill: #CDE2A9; }
+    .c-gray rect { fill: #38383A; stroke: #B4B2A9; }
+    .c-gray text { fill: #DDDBD3; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Editor de correlatividades · Plan 2026</h1>
+  <p>Lic. en Psicología — Universidad Nacional de Mar del Plata</p>
+  <small>Sistema de visualización y edición del esquema de correlatividades. 50 unidades curriculares organizadas por año y cuatrimestre.</small>
+</header>
+
+<details class="howto" open>
+  <summary>¿Cómo se usa este editor?</summary>
+  <div class="howto-content">
+    Esta herramienta permite simular cambios en las correlatividades del Plan 2026 y observar el impacto sobre el grafo en vivo.
+    <ol>
+      <li><strong>Seleccioná la materia destino:</strong> hacé click sobre cualquier tarjeta del mapa. Esa será la materia cuyas correlativas vas a editar.</li>
+      <li><strong>Para agregar una correlativa (prerrequisito):</strong> en el panel que aparece debajo del mapa, elegí la materia origen del menú desplegable y presioná <strong>+ Agregar</strong>. Esa materia pasará a ser un requisito previo de la seleccionada.</li>
+      <li><strong>Para eliminar una correlativa:</strong> hacé click en el botón <strong>×</strong> al lado del chip de la correlativa que querés sacar.</li>
+      <li><strong>El mapa se recalcula automáticamente.</strong> Las flechas que vos modifiques aparecen punteadas en azul para distinguirlas de las del plan original.</li>
+    </ol>
+    <p><strong>Lectura del mapa:</strong> las materias marcadas con un punto en la esquina superior derecha y borde reforzado son <strong>nodos principales</strong> — actúan como prerrequisito de tres o más materias y representan puntos de articulación clave en la red de correlatividades. El indicador <strong>● modificado</strong> en la barra de herramientas se ilumina cuando se está trabajando sobre una versión cambiada del plan original. Los cambios se guardan automáticamente en el navegador; usar <strong>Restaurar original</strong> para volver al estado inicial del Plan 2026.</p>
+  </div>
+</details>
+
+<div class="toolbar">
+  <span class="toolbar-label">Plan</span>
+  <button class="btn" onclick="resetPlan()">↻ Restaurar original</button>
+  <span class="toolbar-divider"></span>
+  <span class="toolbar-label">Compartir</span>
+  <button class="btn" onclick="exportJSON()">↓ Exportar JSON</button>
+  <button class="btn" onclick="openImport()">↑ Importar JSON</button>
+  <button class="btn" onclick="exportText()">⎘ Exportar texto</button>
+  <span style="flex:1;"></span>
+  <span class="toolbar-label" id="modifiedLabel" style="display:none; color: var(--info);">●&nbsp;modificado</span>
+</div>
+
+<div id="alerts" class="alerts"></div>
+
+<div id="legend" class="legend"></div>
+
+<svg id="map" viewBox="0 0 680 815" role="img">
+  <title>Editor de correlatividades Plan 2026</title>
+  <desc>Editor interactivo del grafo de correlatividades del Plan 2026 de la Licenciatura en Psicología UNMdP</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <g id="bg"></g>
+  <g id="arrows"></g>
+  <g id="nodes"></g>
+</svg>
+
+<div id="info" class="panel empty">Hacé click sobre una materia para editar sus correlativas, o pasá el cursor para visualizar su cadena de dependencias.</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-label">Correlativas totales</div><div class="stat-value" id="statEdges">—</div></div>
+  <div class="stat"><div class="stat-label">Nodos principales</div><div class="stat-value" id="statBottleneck">—</div></div>
+  <div class="stat"><div class="stat-label">Materias sin dependencia</div><div class="stat-value" id="statOrphan">—</div></div>
+  <div class="stat"><div class="stat-label">Profundidad máxima</div><div class="stat-value" id="statDepth">—</div></div>
+</div>
+
+<p class="tip">
+  <strong>Nodos principales:</strong> materias que actúan como prerrequisito directo de tres o más unidades curriculares. Se reconocen por su borde reforzado, código en negrita y el punto en la esquina superior derecha.<br>
+  <strong>Validaciones automáticas:</strong> el editor impide crear ciclos (A requiere B y B requiere A) y advierte si una correlativa propuesta está en un cuatrimestre posterior al de la materia editada.<br>
+  <strong>Persistencia:</strong> los cambios se guardan en el navegador (no se suben a ningún servidor). Para compartir una versión modificada, exportar el JSON; quien lo abra puede importarlo.
+</p>
+
+</div>
+
+<div id="modalImport" class="modal-import">
+  <div class="modal-content">
+    <h3>Importar correlativas (JSON)</h3>
+    <textarea id="importText" placeholder='Pegá acá el JSON exportado...'></textarea>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeImport()">Cancelar</button>
+      <button class="btn btn-primary" onclick="doImport()">Importar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const AREAS = {
+  1: { name: 'Procesos biopsicosociales', cls: 'purple', dot: '#6661C9' },
+  2: { name: 'Sistemas psicológicos', cls: 'pink', dot: '#C8456E' },
+  3: { name: 'Metodología científica', cls: 'teal', dot: '#168868' },
+  4: { name: 'Aportes filosóficos y socioculturales', cls: 'coral', dot: '#BE4A23' },
+  5: { name: 'Evaluación y diagnóstico', cls: 'amber', dot: '#A2620E' },
+  6: { name: 'Clínica y psicopatología', cls: 'red', dot: '#B23939' },
+  7: { name: 'Salud, comunidad y procesos colectivos', cls: 'blue', dot: '#1F71BD' },
+  8: { name: 'Campos jurídico, educacional, laboral', cls: 'green', dot: '#4D8517' },
+  9: { name: 'Tramo de prácticas y formación ético-profesional', cls: 'gray', dot: '#6F6E68' }
+};
+
+const M = [
+  {id:1,name:'Intro a la Psicología',full:'Introducción a la Psicología',area:2,year:1,cuatri:1},
+  {id:2,name:'Fund. Conoc. Científico',full:'Fundamentos del Conocimiento Científico',area:3,year:1,cuatri:1},
+  {id:3,name:'Problemas Filosóficos',full:'Problemas Filosóficos de la Psicología',area:4,year:1,cuatri:1},
+  {id:4,name:'Aportes Socio-Antrop.',full:'Aportes Socio Antropológicos a la Psicología',area:4,year:1,cuatri:1},
+  {id:5,name:'Prácticas Acad. y CU',full:'Prácticas Académicas y Ciudadanía Universitaria',area:9,year:1,cuatri:1},
+  {id:6,name:'Historia Social',full:'Historia Social de la Psicología',area:2,year:1,cuatri:2},
+  {id:7,name:'Estudios de Género',full:'Aportes de los Estudios de Género a la Psicología',area:4,year:1,cuatri:2},
+  {id:8,name:'Psicobiología',full:'Psicobiología',area:1,year:1,cuatri:2},
+  {id:9,name:'Salud Pública',full:'Salud Pública y Sistema de Salud',area:7,year:1,cuatri:2},
+  {id:10,name:'Desarrollo 1',full:'Psicología del Desarrollo 1 (Infancias y Adolescencias)',area:1,year:1,cuatri:2},
+  {id:11,name:'Sistemas Contemp.',full:'Sistemas Psicológicos Contemporáneos',area:2,year:2,cuatri:1},
+  {id:12,name:'Desarrollo 2',full:'Psicología del Desarrollo 2 (Adultez y Vejez)',area:1,year:2,cuatri:1},
+  {id:13,name:'Intro Psicoanálisis',full:'Introducción a la Teoría Psicoanalítica',area:2,year:2,cuatri:1},
+  {id:14,name:'Psicología Social',full:'Psicología Social',area:1,year:2,cuatri:1},
+  {id:15,name:'PGBP 1',full:'Práctica Grupal Basada en Problemas 1',area:9,year:2,cuatri:1},
+  {id:16,name:'Neuroanat. Neurofis.',full:'Neuroanatomía y Neurofisiología',area:1,year:2,cuatri:2},
+  {id:17,name:'Intro Psicopatología',full:'Introducción a la Psicopatología',area:6,year:2,cuatri:2},
+  {id:18,name:'Intro Metodología',full:'Introducción a la Metodología de la Investigación en Psicología',area:3,year:2,cuatri:2},
+  {id:19,name:'Desarrollos Psicoanal.',full:'Desarrollos del Psicoanálisis',area:2,year:2,cuatri:2},
+  {id:20,name:'Campos Emergentes',full:'Campos y Áreas Emergentes de la Psicología',area:2,year:2,cuatri:2},
+  {id:21,name:'Aprendizaje',full:'Psicología del Aprendizaje',area:1,year:3,cuatri:1},
+  {id:22,name:'Estrat. Cuali-Cuanti',full:'Estrategias Cualitativas y Cuantitativas de la Investigación Psicológica',area:3,year:3,cuatri:1},
+  {id:23,name:'Cognitiva',full:'Psicología Cognitiva',area:1,year:3,cuatri:1},
+  {id:24,name:'Ética y Deontología',full:'Ética y Deontología',area:9,year:3,cuatri:1},
+  {id:25,name:'Salud Mental Pública',full:'Salud Mental Pública y Comunitaria',area:7,year:3,cuatri:1},
+  {id:26,name:'PGBP 2',full:'Práctica Grupal Basada en Problemas 2',area:9,year:3,cuatri:1},
+  {id:27,name:'Psic. de lo Grupal',full:'Psicología de lo Grupal',area:7,year:3,cuatri:2},
+  {id:28,name:'Evaluación Psic.',full:'Evaluación Psicológica',area:5,year:3,cuatri:2},
+  {id:29,name:'Psicodiag. 1',full:'Psicodiagnóstico 1 (Infancias y Adolescencias)',area:5,year:3,cuatri:2},
+  {id:30,name:'Psicopatología 1',full:'Psicopatología 1 (Infancias y Adolescencias)',area:6,year:3,cuatri:2},
+  {id:31,name:'Práctica Investig.',full:'Práctica de Investigación en Psicología',area:9,year:3,cuatri:2},
+  {id:32,name:'Psicodiag. 2',full:'Psicodiagnóstico 2 (Adultez)',area:5,year:4,cuatri:1},
+  {id:33,name:'Psicopatología 2',full:'Psicopatología 2 (Adultez)',area:6,year:4,cuatri:1},
+  {id:34,name:'Neuropsicología',full:'Neuropsicología',area:5,year:4,cuatri:1},
+  {id:35,name:'Comunitaria',full:'Psicología Comunitaria',area:7,year:4,cuatri:1},
+  {id:36,name:'PGBP 3',full:'Práctica Grupal Basada en Problemas 3',area:9,year:4,cuatri:1},
+  {id:37,name:'Clínica 1',full:'Psicología Clínica 1',area:6,year:4,cuatri:2},
+  {id:38,name:'Clínica 2',full:'Psicología Clínica 2',area:6,year:4,cuatri:2},
+  {id:39,name:'Institucional',full:'Psicología Institucional',area:7,year:4,cuatri:2},
+  {id:40,name:'Clínica Inf. y Adol.',full:'Clínica con Infancias y Adolescencias',area:6,year:4,cuatri:2},
+  {id:41,name:'Práctica Extensión',full:'Práctica en Extensión Universitaria',area:9,year:4,cuatri:2},
+  {id:42,name:'Intervención Clínica',full:'Intervención Clínica (1 o 2) — Electiva',area:6,year:5,cuatri:1},
+  {id:43,name:'Educacional',full:'Psicología Educacional',area:8,year:5,cuatri:1},
+  {id:44,name:'Trabajo y Org.',full:'Psicología del Trabajo y de las Organizaciones',area:8,year:5,cuatri:1},
+  {id:45,name:'Jurídica',full:'Psicología Jurídica',area:8,year:5,cuatri:1},
+  {id:46,name:'Sem. Actualiz. 1',full:'Seminario de Actualización 1',area:9,year:5,cuatri:1},
+  {id:47,name:'PPS',full:'Práctica Profesional Supervisada (Electiva 5 Campos)',area:9,year:5,cuatri:2},
+  {id:48,name:'Interv. Campo Prof.',full:'Intervención en el Campo Profesional (Electiva PPS)',area:9,year:5,cuatri:2},
+  {id:49,name:'Sem. Actualiz. 2',full:'Seminario de Actualización 2',area:9,year:5,cuatri:2},
+  {id:50,name:'Idioma',full:'Idioma (requisito)',area:9,year:5,cuatri:2}
+];
+
+const C_DEFAULT = {
+  11:[1,3,6], 12:[1,10], 13:[1,6,7], 14:[1,4], 15:[5],
+  16:[1,8], 17:[11,13], 18:[2,5], 19:[13], 20:[11],
+  21:[11,12], 22:[18], 23:[16], 24:[3,7], 25:[7,9], 26:[9,15],
+  27:[13,14], 28:[17,22], 29:[10,17,22], 30:[10,17,19], 31:[15,22,24],
+  32:[12,17,19,22], 33:[12,17,19], 34:[12,16,17], 35:[14,25], 36:[26,27],
+  37:[32,33], 38:[17,20,21], 39:[27], 40:[29,30], 41:[35],
+  42:[24,37,38], 43:[20,21,24], 44:[20,21,24], 45:[20,24],
+  46:[35,42,43,44,45], 47:[35,36,42,43,44,45], 48:[35,42,43,44,45], 49:[46]
+};
+
+const STORAGE_KEY = 'plan2026_correlativas_v2';
+let C = loadState();
+let fwd = {}, rev = {};
+let selectedId = null;
+let modifiedSinceDefault = false;
+
+function loadState() {
+  try { localStorage.removeItem('plan2026_correlativas_v1'); } catch (e) {}
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      modifiedSinceDefault = !sameAsDefault(parsed);
+      return parsed;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(C_DEFAULT));
+}
+
+function sameAsDefault(state) {
+  const a = JSON.stringify(state, Object.keys(state).sort());
+  const b = JSON.stringify(C_DEFAULT, Object.keys(C_DEFAULT).sort());
+  return a === b;
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(C)); } catch (e) {}
+  modifiedSinceDefault = !sameAsDefault(C);
+  document.getElementById('modifiedLabel').style.display = modifiedSinceDefault ? 'inline' : 'none';
+}
+
+const W = 680, labelW = 70, cardW = 92, cardH = 56, gapX = 8, headerY = 32, rowH = 78;
+const SVGNS = 'http://www.w3.org/2000/svg';
+const cre = (n) => document.createElementNS(SVGNS, n);
+const matById = {};
+M.forEach(m => matById[m.id] = m);
+
+const grouped = {};
+M.forEach(m => {
+  const k = m.year + '-' + m.cuatri;
+  (grouped[k] = grouped[k] || []).push(m);
+});
+const rowMap = {'1-1':0,'1-2':1,'2-1':2,'2-2':3,'3-1':4,'3-2':5,'4-1':6,'4-2':7,'5-1':8,'5-2':9};
+const rowLabels = ['Año 1·1°c','Año 1·2°c','Año 2·1°c','Año 2°·2°c','Año 3·1°c','Año 3·2°c','Año 4·1°c','Año 4·2°c','Año 5·1°c','Año 5·2°c'];
+const pos = {};
+Object.entries(grouped).forEach(([k, arr]) => {
+  const rowIdx = rowMap[k];
+  const n = arr.length;
+  const totW = n*cardW + (n-1)*gapX;
+  const startX = labelW + ((W - labelW) - totW) / 2;
+  const y = headerY + rowIdx*rowH;
+  arr.forEach((m, i) => {
+    const x = startX + i*(cardW + gapX);
+    pos[m.id] = { x, y, cx: x+cardW/2, top: y, bot: y+cardH };
+  });
+});
+
+const legend = document.getElementById('legend');
+Object.values(AREAS).forEach(a => {
+  const p = document.createElement('span');
+  p.className = 'leg-pill';
+  p.innerHTML = '<span class="leg-dot" style="background:' + a.dot + '"></span>' + a.name;
+  legend.appendChild(p);
+});
+
+const bg = document.getElementById('bg');
+for (let i = 0; i < 10; i++) {
+  const y = headerY + i*rowH;
+  if (i % 2 === 0) {
+    const r = cre('rect');
+    r.setAttribute('x', 0); r.setAttribute('y', y - 11);
+    r.setAttribute('width', W); r.setAttribute('height', cardH + 22);
+    r.setAttribute('class', 'row-bg');
+    bg.appendChild(r);
+  }
+  const lines = rowLabels[i].split('·');
+  const t1 = cre('text');
+  t1.setAttribute('x', 10); t1.setAttribute('y', y + cardH/2 - 8);
+  t1.setAttribute('class', 'row-label'); t1.setAttribute('dominant-baseline', 'central');
+  t1.textContent = lines[0]; bg.appendChild(t1);
+  const t2 = cre('text');
+  t2.setAttribute('x', 10); t2.setAttribute('y', y + cardH/2 + 9);
+  t2.setAttribute('class', 'row-sublabel'); t2.setAttribute('dominant-baseline', 'central');
+  t2.textContent = lines[1]; bg.appendChild(t2);
+}
+
+const nodesG = document.getElementById('nodes');
+function splitName(name) {
+  const max = 16;
+  if (name.length <= max) return [name, ''];
+  const words = name.split(' ');
+  let l1 = '', l2 = '';
+  for (const w of words) {
+    if (l2) { l2 += ' ' + w; continue; }
+    const t = (l1 + ' ' + w).trim();
+    if (t.length <= max) l1 = t; else l2 = w;
+  }
+  return [l1, l2];
+}
+M.forEach(m => {
+  const a = AREAS[m.area];
+  const p = pos[m.id];
+  const g = cre('g');
+  g.setAttribute('class', 'node c-' + a.cls);
+  g.dataset.id = m.id;
+  const r = cre('rect');
+  r.setAttribute('x', p.x); r.setAttribute('y', p.y);
+  r.setAttribute('width', cardW); r.setAttribute('height', cardH);
+  r.setAttribute('rx', 7);
+  g.appendChild(r);
+  const code = cre('text');
+  code.setAttribute('x', p.cx); code.setAttribute('y', p.y + 13);
+  code.setAttribute('text-anchor', 'middle');
+  code.setAttribute('font-size', '12'); code.setAttribute('font-weight', '500');
+  code.setAttribute('class', 'code-text');
+  code.textContent = '#' + m.id;
+  g.appendChild(code);
+  const lines = splitName(m.name);
+  const name1 = cre('text');
+  name1.setAttribute('x', p.cx); name1.setAttribute('y', p.y + (lines[1] ? 30 : 36));
+  name1.setAttribute('text-anchor', 'middle'); name1.setAttribute('font-size', '10.5');
+  name1.setAttribute('font-weight', '500');
+  name1.textContent = lines[0]; g.appendChild(name1);
+  if (lines[1]) {
+    const name2 = cre('text');
+    name2.setAttribute('x', p.cx); name2.setAttribute('y', p.y + 44);
+    name2.setAttribute('text-anchor', 'middle'); name2.setAttribute('font-size', '10.5');
+    name2.setAttribute('font-weight', '500');
+    name2.textContent = lines[1]; g.appendChild(name2);
+  }
+  const bnDot = cre('circle');
+  bnDot.setAttribute('cx', p.x + cardW - 7);
+  bnDot.setAttribute('cy', p.y + 7);
+  bnDot.setAttribute('r', '2.4');
+  bnDot.setAttribute('class', 'bn-dot');
+  bnDot.dataset.bnFor = m.id;
+  bnDot.style.display = 'none';
+  g.appendChild(bnDot);
+  nodesG.appendChild(g);
+  g.addEventListener('mouseenter', () => { if (selectedId === null) hoverHighlight(m.id); });
+  g.addEventListener('mouseleave', () => { if (selectedId === null) clearHi(); });
+  g.addEventListener('click', (e) => { e.stopPropagation(); selectMateria(m.id); });
+});
+
+document.getElementById('map').addEventListener('click', () => { if (selectedId !== null) deselectMateria(); });
+
+function rebuildIndexes() {
+  fwd = {}; rev = {};
+  Object.entries(C).forEach(([t, ps]) => {
+    const tid = +t;
+    rev[tid] = new Set(ps);
+    ps.forEach(p => {
+      if (!fwd[p]) fwd[p] = new Set();
+      fwd[p].add(tid);
+    });
+  });
+}
+
+function updateNodosPrincipales() {
+  document.querySelectorAll('.node').forEach(n => {
+    const id = +n.dataset.id;
+    const isMain = fwd[id] && fwd[id].size >= 3;
+    n.classList.toggle('is-main', !!isMain);
+  });
+  document.querySelectorAll('[data-bn-for]').forEach(el => {
+    const id = +el.dataset.bnFor;
+    const isMain = fwd[id] && fwd[id].size >= 3;
+    el.style.display = isMain ? '' : 'none';
+  });
+}
+
+const arrowsG = document.getElementById('arrows');
+function renderArrows() {
+  while (arrowsG.firstChild) arrowsG.removeChild(arrowsG.firstChild);
+  const defaultEdges = new Set();
+  Object.entries(C_DEFAULT).forEach(([t, ps]) => ps.forEach(p => defaultEdges.add(p + '>' + t)));
+  Object.entries(C).forEach(([target, ps]) => {
+    const t = pos[+target];
+    ps.forEach(pid => {
+      const s = pos[pid];
+      if (!s || !t) return;
+      const x1 = s.cx, y1 = s.bot;
+      const x2 = t.cx, y2 = t.top;
+      const dy = y2 - y1;
+      const c1y = y1 + dy*0.5, c2y = y2 - dy*0.5;
+      const path = cre('path');
+      path.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + c1y + ', ' + x2 + ' ' + c2y + ', ' + x2 + ' ' + y2);
+      let cls = 'arrow';
+      if (modifiedSinceDefault && !defaultEdges.has(pid + '>' + target)) cls += ' modified';
+      path.setAttribute('class', cls);
+      path.setAttribute('marker-end', 'url(#arr)');
+      path.dataset.from = pid;
+      path.dataset.to = target;
+      arrowsG.appendChild(path);
+    });
+  });
+}
+
+function hoverHighlight(id) {
+  const ancs = new Set(), dec = new Set();
+  function up(x) { if (rev[x]) rev[x].forEach(p => { if (!ancs.has(p)) { ancs.add(p); up(p); } }); }
+  function down(x) { if (fwd[x]) fwd[x].forEach(d => { if (!dec.has(d)) { dec.add(d); down(d); } }); }
+  up(id); down(id);
+  const active = new Set([id, ...ancs, ...dec]);
+  document.querySelectorAll('.node').forEach(n => {
+    const nid = +n.dataset.id;
+    n.classList.toggle('hi', nid === id);
+    n.classList.toggle('dim', !active.has(nid));
+  });
+  Array.from(arrowsG.children).forEach(a => {
+    const f = +a.dataset.from, t = +a.dataset.to;
+    const inChain = active.has(f) && active.has(t);
+    a.classList.toggle('hi', inChain);
+    a.classList.toggle('dim', !inChain);
+  });
+}
+
+function clearHi() {
+  document.querySelectorAll('.node').forEach(n => { n.classList.remove('hi'); n.classList.remove('dim'); });
+  Array.from(arrowsG.children).forEach(a => { a.classList.remove('hi'); a.classList.remove('dim'); });
+  if (selectedId === null) {
+    const info = document.getElementById('info');
+    info.classList.add('empty');
+    info.textContent = 'Hacé click sobre una materia para editar sus correlativas, o pasá el cursor para visualizar su cadena de dependencias.';
+  }
+}
+
+function selectMateria(id) {
+  selectedId = id;
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+  document.querySelector('.node[data-id="' + id + '"]').classList.add('selected');
+  hoverHighlight(id);
+  renderEditor(id);
+}
+
+function deselectMateria() {
+  selectedId = null;
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+  clearHi();
+}
+
+function isAncestor(targetId, candidateId) {
+  if (targetId === candidateId) return true;
+  const visited = new Set();
+  const stack = [targetId];
+  while (stack.length) {
+    const cur = stack.pop();
+    if (cur === candidateId) return true;
+    if (visited.has(cur)) continue;
+    visited.add(cur);
+    if (fwd[cur]) fwd[cur].forEach(n => stack.push(n));
+  }
+  return false;
+}
+
+function addCorrelativa(targetId, prereqId) {
+  if (targetId === prereqId) return showAlert('No podés poner una materia como correlativa de sí misma.', 'danger');
+  const list = C[targetId] || [];
+  if (list.includes(prereqId)) return showAlert('Esa correlativa ya existe.', 'warning');
+  if (isAncestor(targetId, prereqId)) {
+    return showAlert('Crearía un ciclo: #' + prereqId + ' depende (directa o transitivamente) de #' + targetId + '. Operación bloqueada.', 'danger');
+  }
+  if (!C[targetId]) C[targetId] = [];
+  C[targetId].push(prereqId);
+  C[targetId].sort((a, b) => a - b);
+  rebuildIndexes(); renderArrows(); updateNodosPrincipales(); renderEditor(targetId); updateStats(); saveState();
+  const m1 = matById[prereqId], m2 = matById[targetId];
+  const cmp = compareCuatri(m1, m2);
+  if (cmp >= 0) {
+    showAlert('Atención: #' + prereqId + ' (' + m1.name + ') está en el mismo cuatrimestre o posterior a #' + targetId + ' (' + m2.name + '). Académicamente requiere justificación.', 'warning');
+  } else {
+    showAlert('Agregada correlativa: #' + prereqId + ' → #' + targetId + '.', 'success');
+  }
+}
+
+function compareCuatri(a, b) {
+  if (a.year !== b.year) return a.year - b.year;
+  return a.cuatri - b.cuatri;
+}
+
+function removeCorrelativa(targetId, prereqId) {
+  if (!C[targetId]) return;
+  C[targetId] = C[targetId].filter(p => p !== prereqId);
+  if (C[targetId].length === 0) delete C[targetId];
+  rebuildIndexes(); renderArrows(); updateNodosPrincipales(); renderEditor(targetId); updateStats(); saveState();
+  showAlert('Eliminada correlativa: #' + prereqId + ' → #' + targetId + '.', 'success');
+}
+
+function clearAllCorrelativas(targetId) {
+  if (!C[targetId] || C[targetId].length === 0) return;
+  if (!confirm('¿Quitar todas las correlativas de #' + targetId + ' ' + matById[targetId].name + '?')) return;
+  delete C[targetId];
+  rebuildIndexes(); renderArrows(); updateNodosPrincipales(); renderEditor(targetId); updateStats(); saveState();
+  showAlert('Quitadas todas las correlativas de #' + targetId + '.', 'success');
+}
+
+function renderEditor(id) {
+  const m = matById[id];
+  const area = AREAS[m.area];
+  const direct = C[id] || [];
+  const habilita = fwd[id] ? Array.from(fwd[id]) : [];
+  const ancs = new Set(), dec = new Set();
+  function up(x) { if (rev[x]) rev[x].forEach(p => { if (!ancs.has(p)) { ancs.add(p); up(p); } }); }
+  function down(x) { if (fwd[x]) fwd[x].forEach(d => { if (!dec.has(d)) { dec.add(d); down(d); } }); }
+  up(id); down(id);
+  const isMain = habilita.length >= 3;
+  const info = document.getElementById('info');
+  info.classList.remove('empty');
+  let html = '';
+  html += '<div class="label">' + area.name + ' · Año ' + m.year + ' · ' + m.cuatri + '° cuatrimestre</div>';
+  html += '<div class="name">#' + m.id + ' · ' + m.full + (isMain ? ' <span class="main-tag" title="Es prerrequisito de 3 o más materias">Nodo principal</span>' : '') + '</div>';
+  html += '<div class="row" style="color: var(--fg3);">Cadena ascendente: ' + ancs.size + ' materias · Cadena descendente: ' + dec.size + ' materias</div>';
+  html += '<div class="editor-section">';
+  html += '<div class="editor-h">Correlativas directas (que requiere)</div>';
+  html += '<div class="chip-list">';
+  if (direct.length === 0) {
+    html += '<span class="chip empty">Sin correlativas — esta materia se puede cursar sin requisitos previos</span>';
+  } else {
+    direct.forEach(p => {
+      const pm = matById[p];
+      html += '<span class="chip">#' + p + ' ' + pm.name + ' <button class="chip-x" onclick="removeCorrelativa(' + id + ',' + p + ')" title="Quitar">×</button></span>';
+    });
+  }
+  html += '</div>';
+  const usable = M.filter(x => x.id !== id && !direct.includes(x.id) && !isAncestor(id, x.id));
+  html += '<div class="add-row">';
+  html += '<select id="addSelect"><option value="">— Elegir correlativa a agregar —</option>';
+  usable.forEach(x => {
+    html += '<option value="' + x.id + '">#' + x.id + ' ' + x.full + ' (Año ' + x.year + ', ' + x.cuatri + '°c)</option>';
+  });
+  html += '</select>';
+  html += '<button class="btn btn-primary" onclick="onAdd(' + id + ')">+ Agregar</button>';
+  if (direct.length > 0) {
+    html += '<button class="btn btn-danger" onclick="clearAllCorrelativas(' + id + ')">Quitar todas</button>';
+  }
+  html += '</div>';
+  html += '<div class="editor-h" style="margin-top:18px;">Materias que esta habilita</div>';
+  html += '<div class="chip-list">';
+  if (habilita.length === 0) {
+    html += '<span class="chip empty">Esta materia no es correlativa de ninguna otra</span>';
+  } else {
+    habilita.forEach(d => {
+      const dm = matById[d];
+      html += '<span class="chip">#' + d + ' ' + dm.name + '</span>';
+    });
+  }
+  html += '</div>';
+  html += '<div style="margin-top:14px;"><button class="btn" onclick="deselectMateria()">Cerrar selección</button></div>';
+  html += '</div>';
+  info.innerHTML = html;
+}
+
+function onAdd(id) {
+  const sel = document.getElementById('addSelect');
+  const v = +sel.value;
+  if (!v) return showAlert('Elegí una materia del menú primero.', 'warning');
+  addCorrelativa(id, v);
+}
+
+function showAlert(msg, type) {
+  const al = document.getElementById('alerts');
+  const div = document.createElement('div');
+  div.className = 'alert alert-' + type;
+  div.textContent = msg;
+  al.appendChild(div);
+  setTimeout(() => { div.style.opacity = '0'; div.style.transition = 'opacity .3s'; }, 4000);
+  setTimeout(() => { if (div.parentNode) div.parentNode.removeChild(div); }, 4400);
+}
+
+function updateStats() {
+  let edges = 0;
+  Object.values(C).forEach(arr => edges += arr.length);
+  document.getElementById('statEdges').textContent = edges;
+  let bn = 0;
+  M.forEach(m => { if (fwd[m.id] && fwd[m.id].size >= 3) bn++; });
+  const elBn = document.getElementById('statBottleneck');
+  elBn.textContent = bn;
+  elBn.classList.remove('warn', 'danger');
+  let orph = 0;
+  M.forEach(m => {
+    const hasIn = (C[m.id] && C[m.id].length > 0);
+    const hasOut = !!fwd[m.id];
+    if (!hasIn && !hasOut) orph++;
+  });
+  document.getElementById('statOrphan').textContent = orph;
+  const memo = {};
+  function depth(id) {
+    if (memo[id] !== undefined) return memo[id];
+    if (!C[id] || C[id].length === 0) return memo[id] = 0;
+    let max = 0;
+    C[id].forEach(p => max = Math.max(max, depth(p) + 1));
+    return memo[id] = max;
+  }
+  let maxd = 0;
+  M.forEach(m => maxd = Math.max(maxd, depth(m.id)));
+  document.getElementById('statDepth').textContent = maxd;
+}
+
+function resetPlan() {
+  if (!confirm('¿Restaurar el plan original? Se perderán los cambios actuales.')) return;
+  C = JSON.parse(JSON.stringify(C_DEFAULT));
+  rebuildIndexes(); renderArrows(); updateNodosPrincipales(); updateStats(); saveState();
+  if (selectedId) renderEditor(selectedId);
+  showAlert('Plan restaurado al original.', 'success');
+}
+
+function exportJSON() {
+  const json = JSON.stringify(C, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'plan2026_correlativas.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showAlert('JSON descargado.', 'success');
+}
+
+function exportText() {
+  let txt = 'Correlativas Plan 2026 — Lic. en Psicología UNMdP\n';
+  txt += 'Exportado: ' + new Date().toLocaleString() + '\n';
+  txt += '='.repeat(60) + '\n\n';
+  M.forEach(m => {
+    const corrs = C[m.id] || [];
+    if (corrs.length === 0) return;
+    const corrNames = corrs.map(p => '#' + p + ' ' + matById[p].full).join(', ');
+    txt += '#' + m.id + ' ' + m.full + '\n  Requiere: ' + corrNames + '\n\n';
+  });
+  const blob = new Blob([txt], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'plan2026_correlativas.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+  showAlert('Texto descargado.', 'success');
+}
+
+function openImport() {
+  document.getElementById('importText').value = '';
+  document.getElementById('modalImport').classList.add('show');
+}
+
+function closeImport() {
+  document.getElementById('modalImport').classList.remove('show');
+}
+
+function doImport() {
+  const txt = document.getElementById('importText').value.trim();
+  if (!txt) return showAlert('Pegá un JSON válido.', 'warning');
+  try {
+    const parsed = JSON.parse(txt);
+    if (typeof parsed !== 'object') throw 0;
+    const newC = {};
+    Object.entries(parsed).forEach(([k, v]) => {
+      const k2 = +k;
+      if (!matById[k2]) return;
+      if (!Array.isArray(v)) return;
+      const ps = v.map(Number).filter(x => matById[x]);
+      if (ps.length > 0) newC[k2] = ps;
+    });
+    C = newC;
+    rebuildIndexes(); renderArrows(); updateNodosPrincipales(); updateStats(); saveState();
+    if (selectedId) renderEditor(selectedId);
+    closeImport();
+    showAlert('Correlativas importadas correctamente.', 'success');
+  } catch (e) {
+    showAlert('JSON inválido. Revisá el formato.', 'danger');
+  }
+}
+
+rebuildIndexes();
+renderArrows();
+updateNodosPrincipales();
+updateStats();
+if (modifiedSinceDefault) document.getElementById('modifiedLabel').style.display = 'inline';
+</script>
+</body>
+</html>
