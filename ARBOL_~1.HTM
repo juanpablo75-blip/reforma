@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Árbol de correlatividades · Plan 2026 · Facultad de Psicología UNMdP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     PALETA Y VARIABLES — estética institucional UNMdP Psicología
+     ============================================================ */
+  :root {
+    --primary: #B3202E;
+    --primary-dark: #7A121D;
+    --primary-soft: #FCEBED;
+    --primary-glow: rgba(179,32,46,0.10);
+    --bg: #FAF8F4;
+    --surface: #FFFFFF;
+    --surface-2: #F4F0EB;
+    --surface-3: #F8F4EF;
+    --text: #161616;
+    --text-soft: #4A4A4A;
+    --text-muted: #7A7975;
+    --text-light: #A8A6A0;
+    --border: rgba(0,0,0,0.07);
+    --border-strong: rgba(0,0,0,0.13);
+    --green: #3B6D11; --green-bg: #ECF4DD;
+    --amber: #7E4C0A; --amber-bg: #FAEEDA;
+    --info: #1559A0; --info-bg: #E8F0FB;
+    --teal: #168868; --teal-bg: #E1F5EE;
+    --shadow-xs: 0 1px 1px rgba(0,0,0,0.03);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04), 0 2px 6px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.08);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Manrope', 'Inter', -apple-system, system-ui, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-feature-settings: "tnum", "ss01"; }
+
+  /* ============================================================
+     HEADER INSTITUCIONAL — logo prominente + jerarquía clara
+     ============================================================ */
+  .topnav {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 14px 28px;
+    display: flex; justify-content: space-between; align-items: center; gap: 24px;
+    flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  /* Logo institucional Facultad de Psicología UNMdP — Ψ negro serif sobre disco bordó */
+  .brand-logo {
+    width: 52px; height: 52px; flex-shrink: 0;
+    filter: drop-shadow(0 2px 6px rgba(179,32,46,0.22));
+  }
+  .brand-divider {
+    width: 1px; height: 38px; background: var(--border-strong);
+    margin: 0 4px;
+  }
+  .brand-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.18; }
+  .brand-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.012em; }
+  .brand-sub { font-size: 11.5px; letter-spacing: 0.15px; color: var(--text-muted); font-weight: 500; }
+  .brand-tag {
+    display: inline-block;
+    font-family: var(--font-sans); font-size: 10px; font-weight: 600; letter-spacing: 0.6px;
+    padding: 2px 7px; margin-top: 4px;
+    background: var(--primary-soft); color: var(--primary);
+    border: 0.5px solid rgba(179,32,46,0.22);
+    border-radius: 4px; text-transform: uppercase; width: max-content;
+  }
+  .nav-links { display: flex; gap: 4px; font-size: 13px; font-weight: 500; }
+  .nav-links a { color: var(--text-soft); text-decoration: none; padding: 8px 14px; border-radius: 6px; transition: background .12s, color .12s; }
+  .nav-links a:hover { background: var(--surface-2); color: var(--text); }
+  .nav-links a.active { background: var(--primary-soft); color: var(--primary); }
+  @media (max-width: 720px) { .nav-links { display: none; } .topnav { padding: 12px 18px; } .brand-logo { width: 44px; height: 44px; } }
+
+  /* Encabezado de página */
+  .page-head {
+    max-width: 1240px; margin: 0 auto;
+    padding: 28px 28px 14px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .page-title { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--text); margin: 0 0 4px; letter-spacing: -0.018em; }
+  .page-sub { font-size: 13.5px; color: var(--text-muted); margin: 0; }
+  .page-sub strong { color: var(--text-soft); font-weight: 600; }
+
+  /* ============================================================
+     TOOLBAR
+     ============================================================ */
+  .toolbar { max-width: 1240px; margin: 0 auto; padding: 0 28px 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .toolbar-spacer { flex: 1; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; padding: 7px 12px; background: var(--surface); color: var(--text); border: 0.5px solid var(--border-strong); border-radius: 7px; cursor: pointer; transition: all .12s; }
+  .btn svg { flex-shrink: 0; opacity: 0.7; }
+  .btn:hover { background: var(--surface-2); border-color: rgba(0,0,0,0.22); }
+  .btn:active { transform: translateY(0.5px); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
+  .btn-primary svg { opacity: 0.9; }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+
+  /* ============================================================
+     ACCORDIONS (cómo se usa, lectura del mapa)
+     ============================================================ */
+  .accordions { max-width: 1240px; margin: 0 auto; padding: 0 28px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 720px) { .accordions { grid-template-columns: 1fr; } }
+  .accordion { background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow-xs); transition: box-shadow .2s; }
+  .accordion[open] { box-shadow: var(--shadow-sm); }
+  .accordion summary { display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; list-style: none; font-size: 13.5px; font-weight: 600; color: var(--text); user-select: none; }
+  .accordion summary::-webkit-details-marker { display: none; }
+  .acc-icon { width: 24px; height: 24px; border-radius: 6px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .acc-title { flex: 1; }
+  .acc-chevron { color: var(--text-muted); transition: transform .2s; flex-shrink: 0; }
+  .accordion[open] .acc-chevron { transform: rotate(180deg); }
+  .acc-body { padding: 0 16px 14px; font-size: 13px; line-height: 1.65; color: var(--text-soft); }
+  .acc-body > div { padding-top: 12px; border-top: 0.5px solid var(--border); }
+  .acc-body ul { padding-left: 20px; margin: 6px 0; }
+  .acc-body li { margin-bottom: 4px; }
+  .acc-body strong { color: var(--text); font-weight: 600; }
+
+  /* ============================================================
+     MAIN CONTENT
+     ============================================================ */
+  .content { max-width: 1240px; margin: 0 auto; padding: 0 28px 32px; }
+
+  /* LEYENDA DE ÁREAS + flechas direccionales */
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; align-items: center; }
+  .leg-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 0.5px solid var(--border); white-space: nowrap; color: var(--text-soft); font-weight: 500; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .leg-sep { width: 1px; height: 18px; background: var(--border-strong); margin: 0 4px; }
+  .leg-arrow { width: 18px; height: 10px; flex-shrink: 0; }
+  .leg-pill.dir-up { background: var(--primary-soft); border-color: rgba(179,32,46,0.22); color: var(--primary-dark); }
+  .leg-pill.dir-down { background: var(--teal-bg); border-color: rgba(22,136,104,0.25); color: var(--teal); }
+
+  /* ============================================================
+     ALERTS
+     ============================================================ */
+  .alerts { position: fixed; bottom: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+  .alert { padding: 10px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 500; box-shadow: var(--shadow-md); border: 0.5px solid; animation: slideIn .2s ease; }
+  .alert-success { background: var(--green-bg); color: var(--green); border-color: rgba(56,109,17,0.22); }
+  .alert-warning { background: var(--amber-bg); color: var(--amber); border-color: rgba(126,76,10,0.22); }
+  .alert-danger { background: var(--primary-soft); color: var(--primary-dark); border-color: rgba(179,32,46,0.22); }
+  .alert-info { background: var(--info-bg); color: var(--info); border-color: rgba(21,89,160,0.22); }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ============================================================
+     SVG MAPA — árbol de correlatividades
+     ============================================================ */
+  .map-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px; padding: 18px 14px 6px; box-shadow: var(--shadow-sm); overflow: hidden; }
+  svg#map { display: block; width: 100%; height: auto; }
+  .node text { dominant-baseline: central; pointer-events: none; user-select: none; font-family: var(--font-sans); }
+  .node rect { stroke-width: 0.7; transition: stroke-width .15s, filter .15s; }
+  .node { cursor: pointer; transition: opacity .15s; }
+  .node:hover rect { filter: drop-shadow(0 1px 3px rgba(0,0,0,0.12)); stroke-width: 1.5; }
+  .node.dim { opacity: 0.18; }
+  .node.hi rect { stroke-width: 1.7; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.13)); }
+  .node.selected rect { stroke-width: 2.2; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.18)); }
+  .node.is-main rect { stroke-width: 1.4; }
+  .node.is-main .code-text { font-weight: 700; }
+  .node.is-main.hi rect, .node.is-main.selected rect { stroke-width: 2.3; }
+  .bn-dot { fill: var(--text-soft); opacity: 0.7; pointer-events: none; }
+
+  /* Flechas: por defecto, neutras y de baja opacidad.
+     Direccionales: la cadena ASCENDENTE (prerrequisitos, "para arriba") en bordó institucional,
+     la cadena DESCENDENTE (lo que habilita, "para abajo") en teal. */
+  .arrow { fill: none; stroke: #999; stroke-width: 0.9; opacity: 0.18; transition: all .15s; }
+  .arrow.dim { opacity: 0.04; }
+  .arrow.hi-up   { stroke: var(--primary); stroke-width: 1.8; opacity: 0.95; }
+  .arrow.hi-down { stroke: var(--teal);    stroke-width: 1.8; opacity: 0.95; stroke-dasharray: 5 3; }
+
+  .row-bg { fill: var(--surface-2); opacity: 0.55; }
+  .row-label { font-size: 11px; font-weight: 600; fill: var(--text-soft); font-family: var(--font-display); letter-spacing: 0.2px; }
+  .row-sublabel { font-size: 10px; fill: var(--text-muted); font-family: var(--font-sans); }
+
+  /* PANEL DE INFORMACIÓN (read-only) */
+  .panel { margin-top: 18px; padding: 22px 24px; background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm); font-size: 13.5px; }
+  .panel.empty { color: var(--text-muted); font-style: italic; text-align: center; padding: 32px 24px; font-size: 14px; }
+  .panel .label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1.3px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+  .panel .name { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin-bottom: 12px; line-height: 1.2; color: var(--text); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; letter-spacing: -0.01em; }
+  .panel .name .main-tag { font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); border: 0.5px solid rgba(179,32,46,0.18); letter-spacing: 0.4px; text-transform: uppercase; }
+  .panel .row { font-size: 12.5px; color: var(--text-soft); margin-bottom: 6px; }
+  .viewer-section { margin-top: 18px; padding-top: 16px; border-top: 0.5px solid var(--border); }
+  .viewer-h { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1.3px; color: var(--text-muted); margin: 0 0 9px; font-weight: 600; }
+  .viewer-h .accent-up   { color: var(--primary); }
+  .viewer-h .accent-down { color: var(--teal); }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; min-height: 28px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; background: var(--surface-3); border: 0.5px solid var(--border-strong); border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--text); }
+  .chip.chip-up   { background: var(--primary-soft); border-color: rgba(179,32,46,0.22); color: var(--primary-dark); }
+  .chip.chip-down { background: var(--teal-bg);     border-color: rgba(22,136,104,0.25); color: var(--teal); }
+  .chip.chip-or   { background: var(--info-bg);     border-color: rgba(21,89,160,0.25);  color: var(--info); }
+  .chip.empty { color: var(--text-muted); border-style: dashed; padding: 5px 11px; font-style: italic; font-weight: 400; background: transparent; }
+
+  /* MODAL */
+  .modal { display: none; position: fixed; inset: 0; background: rgba(20,20,18,0.45); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+  .modal.show { display: flex; }
+  .modal-content { background: var(--surface); border: 0.5px solid var(--border); border-radius: 14px; padding: 24px; max-width: 540px; width: 100%; max-height: 84vh; display: flex; flex-direction: column; box-shadow: var(--shadow-md); overflow-y: auto; }
+  .modal-content h3 { margin: 0 0 14px; font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+  /* AREAS — colores */
+  .c-purple rect { fill: #EEEDFE; stroke: #6661C9; }
+  .c-purple text { fill: #2F2872; }
+  .c-pink rect { fill: #FBEAF0; stroke: #C8456E; }
+  .c-pink text { fill: #631E36; }
+  .c-teal rect { fill: #E1F5EE; stroke: #168868; }
+  .c-teal text { fill: #064134; }
+  .c-coral rect { fill: #FAECE7; stroke: #BE4A23; }
+  .c-coral text { fill: #5C220F; }
+  .c-amber rect { fill: #FAEEDA; stroke: #A2620E; }
+  .c-amber text { fill: #532E04; }
+  .c-red rect { fill: #FCEBEB; stroke: #B23939; }
+  .c-red text { fill: #631818; }
+  .c-blue rect { fill: #E6F1FB; stroke: #1F71BD; }
+  .c-blue text { fill: #093863; }
+  .c-green rect { fill: #EAF3DE; stroke: #4D8517; }
+  .c-green text { fill: #1F4109; }
+  .c-gray rect { fill: #ECEAE3; stroke: #6F6E68; }
+  .c-gray text { fill: #38383A; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER INSTITUCIONAL — logo prominente + jerarquía clara
+     ============================================================ -->
+<nav class="topnav">
+  <div class="brand">
+    <!-- Logo Facultad de Psicología UNMdP: disco bordó (#B3202E) con Ψ serif negro,
+         drop shadow institucional. Reproducción del logo oficial. -->
+    <svg class="brand-logo" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-label="Facultad de Psicología UNMdP">
+      <circle cx="30" cy="30" r="28" fill="#B3202E"/>
+      <circle cx="30" cy="30" r="28" fill="none" stroke="#7A121D" stroke-width="0.8" opacity="0.6"/>
+      <text x="30" y="46" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="700" fill="#1A1A1A">Ψ</text>
+    </svg>
+    <div class="brand-divider"></div>
+    <div class="brand-text">
+      <span class="brand-name">Facultad de Psicología</span>
+      <span class="brand-sub">Universidad Nacional de Mar del Plata</span>
+      <span class="brand-tag">Plan 2026 · v15/06</span>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#" class="active">Inicio</a>
+    <a href="#" onclick="document.querySelector('.map-card').scrollIntoView({behavior:'smooth'});return false;">Árbol</a>
+    <a href="#" onclick="document.getElementById('info').scrollIntoView({behavior:'smooth'});return false;">Detalle</a>
+    <a href="#" onclick="openHelp(event);">Ayuda</a>
+  </div>
+</nav>
+
+<!-- ============================================================
+     TÍTULO DE PÁGINA
+     ============================================================ -->
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Árbol de correlatividades</h1>
+    <p class="page-sub">Licenciatura en Psicología · <strong>Plan de Estudios 2026</strong> · Versión final 15/06</p>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <button class="btn" onclick="exportJSON()" title="Descargar JSON">
+    <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1 V9"/><path d="M4 6 L7 9 L10 6"/><path d="M2 12 H12"/></svg>
+    Exportar JSON
+  </button>
+  <button class="btn" onclick="exportText()" title="Descargar texto plano">
+    <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="8" height="10" rx="1"/><path d="M5 5 H9"/><path d="M5 7 H9"/><path d="M5 9 H7"/></svg>
+    Exportar texto
+  </button>
+  <span class="toolbar-spacer"></span>
+  <button class="btn btn-ghost" onclick="openHelp(event)">
+    <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="5.5"/><path d="M5.5 5.5 A1.6 1.6 0 1 1 7 8 V8.5"/><circle cx="7" cy="11" r="0.4" fill="currentColor"/></svg>
+    Ayuda
+  </button>
+</div>
+
+<!-- ACORDIONES INFORMATIVOS -->
+<div class="accordions">
+  <details class="accordion">
+    <summary>
+      <span class="acc-icon"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="5.5"/><path d="M5.5 5.5 A1.6 1.6 0 1 1 7 8 V8.5"/><circle cx="7" cy="11" r="0.4" fill="currentColor"/></svg></span>
+      <span class="acc-title">Cómo se usa este árbol</span>
+      <svg class="acc-chevron" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4 L6 8 L10 4"/></svg>
+    </summary>
+    <div class="acc-body"><div>
+      <ul>
+        <li><strong>Hover</strong> sobre una materia para resaltar toda su cadena de correlatividades sin fijarla.</li>
+        <li><strong>Click</strong> sobre una materia para seleccionarla y mostrar el panel de detalle: prerrequisitos directos, grupos OR, y qué materias habilita.</li>
+        <li>Click en el fondo del mapa o en "Cerrar selección" para deseleccionar.</li>
+        <li>Este árbol es <strong>solo de consulta</strong>. Refleja el sistema oficial de correlatividades del Plan 2026 (versión final 15/06).</li>
+      </ul>
+    </div></div>
+  </details>
+  <details class="accordion">
+    <summary>
+      <span class="acc-icon"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="10" height="10" rx="1.5"/><path d="M2 5.5 H12"/><path d="M5.5 5.5 V12"/></svg></span>
+      <span class="acc-title">Lectura del árbol</span>
+      <svg class="acc-chevron" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4 L6 8 L10 4"/></svg>
+    </summary>
+    <div class="acc-body"><div>
+      <p>Cada tarjeta es una unidad curricular del Plan 2026. El <strong>color</strong> indica el área curricular. El número (#X) es el orden oficial.</p>
+      <ul>
+        <li><strong style="color:var(--primary);">Flechas bordó (sólidas):</strong> cadena <em>ascendente</em> — los prerrequisitos que esa materia necesita.</li>
+        <li><strong style="color:var(--teal);">Flechas teal (punteadas):</strong> cadena <em>descendente</em> — lo que esa materia habilita.</li>
+        <li><strong>Nodos principales:</strong> materias que son prerrequisito directo de 3 o más unidades. Borde reforzado, código en negrita, y un punto en la esquina superior derecha.</li>
+        <li>Las materias #42, #46, #47 y #48 tienen <strong>grupos OR</strong> (basta con haber aprobado una de las alternativas) — se muestran como chips celestes en el panel.</li>
+      </ul>
+    </div></div>
+  </details>
+</div>
+
+<!-- LEYENDA + MAPA + PANEL DETALLE -->
+<main class="content">
+  <div id="legend" class="legend"></div>
+  <div class="map-card">
+    <svg id="map" viewBox="0 0 680 815" role="img">
+      <title>Árbol de correlatividades Plan 2026</title>
+      <desc>Visualización interactiva del grafo de correlatividades del Plan 2026 — Licenciatura en Psicología UNMdP</desc>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <g id="bg"></g>
+      <g id="arrows"></g>
+      <g id="nodes"></g>
+    </svg>
+  </div>
+  <div id="info" class="panel empty">Hacé click sobre una materia para ver el detalle, o pasá el cursor para resaltar su cadena.</div>
+</main>
+
+<!-- ALERTS -->
+<div id="alerts" class="alerts"></div>
+
+<!-- HELP MODAL -->
+<div id="helpModal" class="modal" onclick="if(event.target===this) closeHelp()">
+  <div class="modal-content">
+    <h3>Ayuda · Árbol de correlatividades</h3>
+    <p style="font-size:13px;line-height:1.65;color:var(--text-soft);">Esta herramienta es un <strong>visualizador</strong> del sistema de correlatividades del Plan 2026 de la Licenciatura en Psicología (UNMdP), versión final 15/06. No permite editar las correlatividades — su propósito es servir como guía de consulta para estudiantes y equipos académicos.</p>
+    <p style="font-size:13px;line-height:1.65;color:var(--text-soft);"><strong>Principio del sistema:</strong> "actividad curricular aprobada con actividad curricular aprobada, y examen final aprobado con examen final aprobado".</p>
+    <p style="font-size:13px;line-height:1.65;color:var(--text-soft);"><strong>Flechas direccionales:</strong> al seleccionar una materia, las flechas de la cadena ascendente (prerrequisitos) se pintan en bordó institucional sólido; las de la cadena descendente (lo que esa materia habilita) en teal punteado.</p>
+    <p style="font-size:13px;line-height:1.65;color:var(--text-soft);"><strong>Grupos OR:</strong> las materias #42, #46, #47 y #48 admiten alternativas — se muestran en el panel de detalle como bloques azules informativos.</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeHelp()">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   ÁREAS CURRICULARES PLAN 2026
+   ============================================================ */
+const AREAS = {
+  1: { name: 'Procesos biopsicosociales', cls: 'purple', dot: '#6661C9' },
+  2: { name: 'Sistemas psicológicos', cls: 'pink', dot: '#C8456E' },
+  3: { name: 'Metodología científica', cls: 'teal', dot: '#168868' },
+  4: { name: 'Aportes filosóficos y socioculturales', cls: 'coral', dot: '#BE4A23' },
+  5: { name: 'Evaluación y diagnóstico', cls: 'amber', dot: '#A2620E' },
+  6: { name: 'Clínica y psicopatología', cls: 'red', dot: '#B23939' },
+  7: { name: 'Salud, comunidad y procesos colectivos', cls: 'blue', dot: '#1F71BD' },
+  8: { name: 'Campos jurídico, educacional, laboral', cls: 'green', dot: '#4D8517' },
+  9: { name: 'Tramo de prácticas y formación ético-prof.', cls: 'gray', dot: '#6F6E68' }
+};
+
+/* ============================================================
+   PLAN 2026 — 50 unidades curriculares
+   ============================================================ */
+const M = [
+  {id:1,name:'Intro a la Psicología',full:'Introducción a la Psicología',area:2,year:1,cuatri:1},
+  {id:2,name:'Fund. Conoc. Científico',full:'Fundamentos del Conocimiento Científico',area:3,year:1,cuatri:1},
+  {id:3,name:'Problemas Filosóficos',full:'Problemas Filosóficos de la Psicología',area:4,year:1,cuatri:1},
+  {id:4,name:'Aportes Socio-Antrop.',full:'Aportes Socio Antropológicos a la Psicología',area:4,year:1,cuatri:1},
+  {id:5,name:'Prácticas Acad. y CU',full:'Prácticas Académicas y Ciudadanía Universitaria',area:9,year:1,cuatri:1},
+  {id:6,name:'Historia Social',full:'Historia Social de la Psicología',area:2,year:1,cuatri:2},
+  {id:7,name:'Estudios de Género',full:'Aportes de los Estudios de Género a la Psicología',area:4,year:1,cuatri:2},
+  {id:8,name:'Psicobiología',full:'Psicobiología',area:1,year:1,cuatri:2},
+  {id:9,name:'Salud Pública',full:'Salud Pública y Sistema de Salud',area:7,year:1,cuatri:2},
+  {id:10,name:'Desarrollo 1',full:'Psicología del Desarrollo 1 (Infancias y Adolescencias)',area:1,year:1,cuatri:2},
+  {id:11,name:'Sistemas Contemp.',full:'Sistemas Psicológicos Contemporáneos',area:2,year:2,cuatri:1},
+  {id:12,name:'Desarrollo 2',full:'Psicología del Desarrollo 2 (Adultez y Vejez)',area:1,year:2,cuatri:1},
+  {id:13,name:'Intro Psicoanálisis',full:'Introducción a la Teoría Psicoanalítica',area:2,year:2,cuatri:1},
+  {id:14,name:'Psicología Social',full:'Psicología Social',area:1,year:2,cuatri:1},
+  {id:15,name:'PGBP 1',full:'Práctica Grupal Basada en Problemas 1',area:9,year:2,cuatri:1},
+  {id:16,name:'Neuroanat. Neurofis.',full:'Neuroanatomía y Neurofisiología',area:1,year:2,cuatri:2},
+  {id:17,name:'Intro Psicopatología',full:'Introducción a la Psicopatología',area:6,year:2,cuatri:2},
+  {id:18,name:'Intro Metodología',full:'Introducción a la Metodología de la Investigación en Psicología',area:3,year:2,cuatri:2},
+  {id:19,name:'Desarrollos Psicoanal.',full:'Desarrollos del Psicoanálisis',area:2,year:2,cuatri:2},
+  {id:20,name:'Campos Emergentes',full:'Campos y Áreas Emergentes de la Psicología',area:2,year:2,cuatri:2},
+  {id:21,name:'Aprendizaje',full:'Psicología del Aprendizaje',area:1,year:3,cuatri:1},
+  {id:22,name:'Estrat. Cuali-Cuanti',full:'Estrategias Cualitativas y Cuantitativas de la Investigación Psicológica',area:3,year:3,cuatri:1},
+  {id:23,name:'Cognitiva',full:'Psicología Cognitiva',area:1,year:3,cuatri:1},
+  {id:24,name:'Ética y Deontología',full:'Ética y Deontología',area:9,year:3,cuatri:1},
+  {id:25,name:'Salud Mental Pública',full:'Salud Mental Pública y Comunitaria',area:7,year:3,cuatri:1},
+  {id:26,name:'PGBP 2',full:'Práctica Grupal Basada en Problemas 2',area:9,year:3,cuatri:1},
+  {id:27,name:'Psic. de lo Grupal',full:'Psicología de lo Grupal',area:7,year:3,cuatri:2},
+  {id:28,name:'Evaluación Psic.',full:'Evaluación Psicológica',area:5,year:3,cuatri:2},
+  {id:29,name:'Psicodiag. 1',full:'Psicodiagnóstico 1 (Infancias y Adolescencias)',area:5,year:3,cuatri:2},
+  {id:30,name:'Psicopatología 1',full:'Psicopatología 1 (Infancias y Adolescencias)',area:6,year:3,cuatri:2},
+  {id:31,name:'Práctica Investig.',full:'Práctica de Investigación en Psicología',area:9,year:3,cuatri:2},
+  {id:32,name:'Psicodiag. 2',full:'Psicodiagnóstico 2 (Adultez)',area:5,year:4,cuatri:1},
+  {id:33,name:'Psicopatología 2',full:'Psicopatología 2 (Adultez)',area:6,year:4,cuatri:1},
+  {id:34,name:'Neuropsicología',full:'Neuropsicología',area:5,year:4,cuatri:1},
+  {id:35,name:'Comunitaria',full:'Psicología Comunitaria',area:7,year:4,cuatri:1},
+  {id:36,name:'PGBP 3',full:'Práctica Grupal Basada en Problemas 3',area:9,year:4,cuatri:1},
+  {id:37,name:'Clínica 1',full:'Psicología Clínica 1',area:6,year:4,cuatri:2},
+  {id:38,name:'Clínica 2',full:'Psicología Clínica 2',area:6,year:4,cuatri:2},
+  {id:39,name:'Institucional',full:'Psicología Institucional',area:7,year:4,cuatri:2},
+  {id:40,name:'Clínica Inf. y Adol.',full:'Clínica con Infancias y Adolescencias',area:6,year:4,cuatri:2},
+  {id:41,name:'Práctica Extensión',full:'Práctica en Extensión Universitaria',area:9,year:4,cuatri:2},
+  {id:42,name:'Intervención Clínica',full:'Intervención Clínica (1 o 2) — Electiva',area:6,year:5,cuatri:1},
+  {id:43,name:'Educacional',full:'Psicología Educacional',area:8,year:5,cuatri:1},
+  {id:44,name:'Trabajo y Org.',full:'Psicología del Trabajo y de las Organizaciones',area:8,year:5,cuatri:1},
+  {id:45,name:'Jurídica',full:'Psicología Jurídica',area:8,year:5,cuatri:1},
+  {id:46,name:'Sem. Actualiz. 1',full:'Seminario de Actualización 1',area:9,year:5,cuatri:1},
+  {id:47,name:'PPS',full:'Práctica Profesional Supervisada (Electiva 5 Campos)',area:9,year:5,cuatri:2},
+  {id:48,name:'Interv. Campo Prof.',full:'Intervención en el Campo Profesional (Electiva PPS)',area:9,year:5,cuatri:2},
+  {id:49,name:'Sem. Actualiz. 2',full:'Seminario de Actualización 2',area:9,year:5,cuatri:2},
+  {id:50,name:'Idioma',full:'Idioma (requisito)',area:9,year:5,cuatri:2}
+];
+
+/* ============================================================
+   CORRELATIVIDADES OFICIALES — versión 15/06 (Plan 2026, final)
+   ============================================================
+   Sistema: actividad curricular aprobada → actividad curricular aprobada,
+            examen final aprobado → examen final aprobado.
+
+   FORMATO EXTENDIDO:
+   - Entradas de tipo número: requisito obligatorio AND.
+   - Entradas de tipo array (anidado): GRUPO OR — debe aprobarse AL MENOS
+     UNA de las materias del grupo.
+   - Ejemplo: 42:[24, [37,38]] significa "se requiere 24 Y (37 OR 38)".
+   ============================================================ */
+const C_DEFAULT = {
+  11:[1,2,6], 12:[10], 13:[1,6], 14:[1,4], 15:[5],
+  16:[1,8], 17:[7,9,11], 18:[2,5], 19:[7,13], 20:[7,11],
+  21:[11,12], 22:[18], 23:[16], 24:[3,7,18], 25:[7,9], 26:[9,15],
+  27:[13,14], 28:[17,22], 29:[10,17,22], 30:[10,17,19], 31:[11,15,22,24],
+  32:[12,17,22], 33:[12,17,19], 34:[12,16,22,23], 35:[14,24,25], 36:[26,27],
+  37:[32,33], 38:[20,21,28], 39:[27], 40:[29,30], 41:[26,35],
+  42:[24, [37,38]],
+  43:[21,24,27,28,29], 44:[24,28,32], 45:[24,28,29,32],
+  46:[[35,42,43,44,45]],
+  47:[34,35,36,40, [35,42,43,44,45]],
+  48:[[35,42,43,44,45]],
+  49:[46]
+};
+
+/* En modo árbol no hay persistencia ni edición. Trabajamos directamente con C_DEFAULT. */
+const C = C_DEFAULT;
+let fwd = {}, rev = {};
+let selectedId = null;
+
+/* ============================================================
+   HELPERS PARA FORMATO EXTENDIDO (AND + OR)
+   ============================================================ */
+function getAnds(list) { return (list || []).filter(x => typeof x === 'number'); }
+function getOrGroups(list) { return (list || []).filter(x => Array.isArray(x)); }
+function flattenIds(list) {
+  const out = [];
+  (list || []).forEach(x => {
+    if (Array.isArray(x)) x.forEach(y => { if (typeof y === 'number') out.push(y); });
+    else if (typeof x === 'number') out.push(x);
+  });
+  return out;
+}
+
+/* ============================================================
+   LAYOUT SVG
+   ============================================================ */
+const VBOX_W = 680;
+const PAD_TOP = 14;
+const Y_BAND_H = 28;
+const Y_BAND_GAP = 6;
+const CUAT_LBL_H = 16;
+const CUAT_LBL_GAP = 4;
+const CARD_W = 92;
+const CARD_H = 56;
+const CARDS_GAP_X = 8;
+const C1_C2_GAP = 8;
+const YEAR_GAP = 14;
+const Y_PER_YEAR = Y_BAND_H + Y_BAND_GAP + CUAT_LBL_H + CUAT_LBL_GAP + CARD_H + C1_C2_GAP + CUAT_LBL_H + CUAT_LBL_GAP + CARD_H + YEAR_GAP;
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+const cre = (n) => document.createElementNS(SVGNS, n);
+const matById = {};
+M.forEach(m => matById[m.id] = m);
+
+const grouped = {};
+M.forEach(m => {
+  const k = m.year + '-' + m.cuatri;
+  (grouped[k] = grouped[k] || []).push(m);
+});
+
+const YEAR_NAMES = ['Primer año','Segundo año','Tercer año','Cuarto año','Quinto año'];
+const pos = {};
+function startXForRow(n) {
+  const totW = n * CARD_W + (n - 1) * CARDS_GAP_X;
+  return (VBOX_W - totW) / 2;
+}
+function yearStartY(year) { return PAD_TOP + (year - 1) * Y_PER_YEAR; }
+function cuatriCardsY(year, cuatri) {
+  const base = yearStartY(year);
+  if (cuatri === 1) return base + Y_BAND_H + Y_BAND_GAP + CUAT_LBL_H + CUAT_LBL_GAP;
+  return base + Y_BAND_H + Y_BAND_GAP + CUAT_LBL_H + CUAT_LBL_GAP + CARD_H + C1_C2_GAP + CUAT_LBL_H + CUAT_LBL_GAP;
+}
+function cuatriLabelY(year, cuatri) {
+  const base = yearStartY(year);
+  if (cuatri === 1) return base + Y_BAND_H + Y_BAND_GAP;
+  return base + Y_BAND_H + Y_BAND_GAP + CUAT_LBL_H + CUAT_LBL_GAP + CARD_H + C1_C2_GAP;
+}
+
+Object.entries(grouped).forEach(([k, arr]) => {
+  const [year, cuatri] = k.split('-').map(Number);
+  const n = arr.length;
+  const startX = startXForRow(n);
+  const y = cuatriCardsY(year, cuatri);
+  arr.forEach((m, i) => {
+    const x = startX + i * (CARD_W + CARDS_GAP_X);
+    pos[m.id] = { x, y, cx: x + CARD_W/2, top: y, bot: y + CARD_H };
+  });
+});
+
+/* ============================================================
+   RENDER LEYENDA (áreas + direcciones de cadena)
+   ============================================================ */
+const legend = document.getElementById('legend');
+Object.values(AREAS).forEach(a => {
+  const p = document.createElement('span');
+  p.className = 'leg-pill';
+  p.innerHTML = '<span class="leg-dot" style="background:' + a.dot + '"></span>' + a.name;
+  legend.appendChild(p);
+});
+// Separador antes de las dos pills direccionales
+const sep = document.createElement('span'); sep.className = 'leg-sep'; legend.appendChild(sep);
+const pUp = document.createElement('span');
+pUp.className = 'leg-pill dir-up';
+pUp.innerHTML = '<svg class="leg-arrow" viewBox="0 0 18 10"><path d="M2 5 L14 5" stroke="#B3202E" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M11 2 L15 5 L11 8" stroke="#B3202E" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Cadena ascendente (prerrequisitos)';
+legend.appendChild(pUp);
+const pDown = document.createElement('span');
+pDown.className = 'leg-pill dir-down';
+pDown.innerHTML = '<svg class="leg-arrow" viewBox="0 0 18 10"><path d="M2 5 L14 5" stroke="#168868" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M11 2 L15 5 L11 8" stroke="#168868" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Cadena descendente (habilita)';
+legend.appendChild(pDown);
+
+/* ============================================================
+   RENDER FONDO DEL MAPA — bandas de año + etiquetas de cuatrimestre
+   ============================================================ */
+const bg = document.getElementById('bg');
+for (let y = 1; y <= 5; y++) {
+  const yy = yearStartY(y);
+  const bandBg = cre('rect');
+  bandBg.setAttribute('x', 0); bandBg.setAttribute('y', yy);
+  bandBg.setAttribute('width', VBOX_W); bandBg.setAttribute('height', Y_BAND_H);
+  bandBg.setAttribute('class', 'row-bg');
+  bg.appendChild(bandBg);
+  const accent = cre('rect');
+  accent.setAttribute('x', 0); accent.setAttribute('y', yy);
+  accent.setAttribute('width', 3); accent.setAttribute('height', Y_BAND_H);
+  accent.setAttribute('fill', 'var(--primary)');
+  bg.appendChild(accent);
+  const yt = cre('text');
+  yt.setAttribute('x', 12); yt.setAttribute('y', yy + Y_BAND_H/2 + 1);
+  yt.setAttribute('class', 'row-label'); yt.setAttribute('dominant-baseline', 'central');
+  yt.textContent = YEAR_NAMES[y-1].toUpperCase();
+  bg.appendChild(yt);
+  for (let c = 1; c <= 2; c++) {
+    const arr = grouped[y+'-'+c] || [];
+    if (arr.length === 0) continue;
+    const ly = cuatriLabelY(y, c) + CUAT_LBL_H/2;
+    const lx = startXForRow(arr.length);
+    const ct = cre('text');
+    ct.setAttribute('x', lx); ct.setAttribute('y', ly);
+    ct.setAttribute('class', 'row-sublabel'); ct.setAttribute('dominant-baseline', 'central');
+    ct.textContent = (c === 1 ? 'Primer' : 'Segundo') + ' cuatrimestre';
+    bg.appendChild(ct);
+  }
+}
+
+const totalH = PAD_TOP + 5 * Y_PER_YEAR - YEAR_GAP + PAD_TOP;
+document.getElementById('map').setAttribute('viewBox', '0 0 ' + VBOX_W + ' ' + totalH);
+
+/* ============================================================
+   RENDER NODOS
+   ============================================================ */
+const nodesG = document.getElementById('nodes');
+function splitName(name) {
+  const max = 17;
+  if (name.length <= max) return [name, ''];
+  const words = name.split(' ');
+  let l1 = '', l2 = '';
+  for (const w of words) {
+    if (l2) { l2 += ' ' + w; continue; }
+    const t = (l1 + ' ' + w).trim();
+    if (t.length <= max) l1 = t; else l2 = w;
+  }
+  return [l1, l2];
+}
+M.forEach(m => {
+  const a = AREAS[m.area];
+  const p = pos[m.id];
+  const g = cre('g');
+  g.setAttribute('class', 'node c-' + a.cls);
+  g.dataset.id = m.id;
+  const r = cre('rect');
+  r.setAttribute('x', p.x); r.setAttribute('y', p.y);
+  r.setAttribute('width', CARD_W); r.setAttribute('height', CARD_H);
+  r.setAttribute('rx', 7);
+  g.appendChild(r);
+  const code = cre('text');
+  code.setAttribute('x', p.cx); code.setAttribute('y', p.y + 12);
+  code.setAttribute('text-anchor', 'middle');
+  code.setAttribute('font-size', '11.5'); code.setAttribute('font-weight', '500');
+  code.setAttribute('class', 'code-text');
+  code.textContent = '#' + m.id;
+  g.appendChild(code);
+  const lines = splitName(m.name);
+  const name1 = cre('text');
+  name1.setAttribute('x', p.cx); name1.setAttribute('y', p.y + (lines[1] ? 30 : 36));
+  name1.setAttribute('text-anchor', 'middle'); name1.setAttribute('font-size', '10.5');
+  name1.setAttribute('font-weight', '500');
+  name1.textContent = lines[0]; g.appendChild(name1);
+  if (lines[1]) {
+    const name2 = cre('text');
+    name2.setAttribute('x', p.cx); name2.setAttribute('y', p.y + 44);
+    name2.setAttribute('text-anchor', 'middle'); name2.setAttribute('font-size', '10.5');
+    name2.setAttribute('font-weight', '500');
+    name2.textContent = lines[1]; g.appendChild(name2);
+  }
+  const bnDot = cre('circle');
+  bnDot.setAttribute('cx', p.x + CARD_W - 7);
+  bnDot.setAttribute('cy', p.y + 7);
+  bnDot.setAttribute('r', '2.4');
+  bnDot.setAttribute('class', 'bn-dot');
+  bnDot.dataset.bnFor = m.id;
+  bnDot.style.display = 'none';
+  g.appendChild(bnDot);
+  nodesG.appendChild(g);
+  g.addEventListener('mouseenter', () => { if (selectedId === null) hoverHighlight(m.id); });
+  g.addEventListener('mouseleave', () => { if (selectedId === null) clearHi(); });
+  g.addEventListener('click', (e) => { e.stopPropagation(); selectMateria(m.id); });
+});
+
+document.getElementById('map').addEventListener('click', () => { if (selectedId !== null) deselectMateria(); });
+
+/* ============================================================
+   ÍNDICES (fwd: prereq → dependientes; rev: target → prereqs)
+   ============================================================ */
+function rebuildIndexes() {
+  fwd = {}; rev = {};
+  Object.entries(C).forEach(([t, ps]) => {
+    const tid = +t;
+    const flat = flattenIds(ps);
+    rev[tid] = new Set(flat);
+    flat.forEach(p => {
+      if (!fwd[p]) fwd[p] = new Set();
+      fwd[p].add(tid);
+    });
+  });
+}
+
+function updateNodosPrincipales() {
+  document.querySelectorAll('.node').forEach(n => {
+    const id = +n.dataset.id;
+    const isMain = fwd[id] && fwd[id].size >= 3;
+    n.classList.toggle('is-main', !!isMain);
+  });
+  document.querySelectorAll('[data-bn-for]').forEach(el => {
+    const id = +el.dataset.bnFor;
+    const isMain = fwd[id] && fwd[id].size >= 3;
+    el.style.display = isMain ? '' : 'none';
+  });
+}
+
+/* ============================================================
+   RENDER FLECHAS — neutras por defecto. La direccionalidad
+   (ascendente/descendente) se aplica en hoverHighlight().
+   ============================================================ */
+const arrowsG = document.getElementById('arrows');
+function renderArrows() {
+  while (arrowsG.firstChild) arrowsG.removeChild(arrowsG.firstChild);
+  Object.entries(C).forEach(([target, ps]) => {
+    const t = pos[+target];
+    if (!t) return;
+    flattenIds(ps).forEach(pid => {
+      const s = pos[pid];
+      if (!s) return;
+      const x1 = s.cx, y1 = s.bot;
+      const x2 = t.cx, y2 = t.top;
+      const dy = y2 - y1;
+      const c1y = y1 + dy*0.5, c2y = y2 - dy*0.5;
+      const path = cre('path');
+      path.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + c1y + ', ' + x2 + ' ' + c2y + ', ' + x2 + ' ' + y2);
+      path.setAttribute('class', 'arrow');
+      path.setAttribute('marker-end', 'url(#arr)');
+      path.dataset.from = pid;
+      path.dataset.to = target;
+      arrowsG.appendChild(path);
+    });
+  });
+}
+
+/* ============================================================
+   HOVER / SELECCIÓN — resalta cadena con DIRECCIÓN
+   ============================================================
+   Para una materia id:
+   - Cadena ASCENDENTE (prerrequisitos): nodos y arcos que llevan hacia id.
+     Una flecha A→B pertenece a esta cadena si A ∈ ancs y B ∈ {id} ∪ ancs.
+     Se pinta con clase .hi-up (bordó institucional, sólido).
+   - Cadena DESCENDENTE (lo que habilita): nodos y arcos que salen de id.
+     Una flecha A→B pertenece a esta cadena si A ∈ {id} ∪ dec y B ∈ dec.
+     Se pinta con clase .hi-down (teal, punteado).
+   ============================================================ */
+function hoverHighlight(id) {
+  const ancs = new Set(), dec = new Set();
+  function up(x) { if (rev[x]) rev[x].forEach(p => { if (!ancs.has(p)) { ancs.add(p); up(p); } }); }
+  function down(x) { if (fwd[x]) fwd[x].forEach(d => { if (!dec.has(d)) { dec.add(d); down(d); } }); }
+  up(id); down(id);
+  const active = new Set([id, ...ancs, ...dec]);
+  document.querySelectorAll('.node').forEach(n => {
+    const nid = +n.dataset.id;
+    n.classList.toggle('hi', nid === id);
+    n.classList.toggle('dim', !active.has(nid));
+  });
+  Array.from(arrowsG.children).forEach(a => {
+    a.classList.remove('hi-up','hi-down','dim');
+    const f = +a.dataset.from, t = +a.dataset.to;
+    const inUpChain   = ancs.has(f) && (t === id || ancs.has(t));
+    const inDownChain = (f === id || dec.has(f)) && dec.has(t);
+    if (inUpChain)        a.classList.add('hi-up');
+    else if (inDownChain) a.classList.add('hi-down');
+    else if (!(active.has(f) && active.has(t))) a.classList.add('dim');
+  });
+}
+
+function clearHi() {
+  document.querySelectorAll('.node').forEach(n => { n.classList.remove('hi'); n.classList.remove('dim'); });
+  Array.from(arrowsG.children).forEach(a => { a.classList.remove('hi-up'); a.classList.remove('hi-down'); a.classList.remove('dim'); });
+  if (selectedId === null) {
+    const info = document.getElementById('info');
+    info.classList.add('empty');
+    info.textContent = 'Hacé click sobre una materia para ver el detalle, o pasá el cursor para resaltar su cadena.';
+  }
+}
+
+function selectMateria(id) {
+  selectedId = id;
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+  const target = document.querySelector('.node[data-id="' + id + '"]');
+  if (target) target.classList.add('selected');
+  hoverHighlight(id);
+  renderViewer(id);
+  document.getElementById('info').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function deselectMateria() {
+  selectedId = null;
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+  clearHi();
+}
+
+/* ============================================================
+   PANEL DE DETALLE (read-only)
+   ============================================================ */
+function renderViewer(id) {
+  const m = matById[id];
+  const area = AREAS[m.area];
+  const direct = C[id] || [];
+  const ands = getAnds(direct);
+  const ors = getOrGroups(direct);
+  const habilita = fwd[id] ? Array.from(fwd[id]).sort((a,b)=>a-b) : [];
+  const ancs = new Set(), dec = new Set();
+  function up(x) { if (rev[x]) rev[x].forEach(p => { if (!ancs.has(p)) { ancs.add(p); up(p); } }); }
+  function down(x) { if (fwd[x]) fwd[x].forEach(d => { if (!dec.has(d)) { dec.add(d); down(d); } }); }
+  up(id); down(id);
+  const isMain = habilita.length >= 3;
+  const info = document.getElementById('info');
+  info.classList.remove('empty');
+  let html = '';
+  html += '<div class="label">' + area.name + ' · Año ' + m.year + ' · ' + m.cuatri + '° cuatrimestre</div>';
+  html += '<div class="name">#' + m.id + ' · ' + m.full + (isMain ? ' <span class="main-tag">Nodo principal</span>' : '') + '</div>';
+  html += '<div class="row" style="color: var(--text-muted);">Cadena ascendente: <strong>' + ancs.size + '</strong> materias · Cadena descendente: <strong>' + dec.size + '</strong> materias</div>';
+  html += '<div class="viewer-section">';
+
+  // --- Cadena ASCENDENTE: prerrequisitos directos ---
+  html += '<div class="viewer-h"><span class="accent-up">↑ Cadena ascendente</span> · prerrequisitos directos (AND)</div>';
+  html += '<div class="chip-list">';
+  if (ands.length === 0 && ors.length === 0) {
+    html += '<span class="chip empty">Sin correlativas — esta materia se cursa sin requisitos previos</span>';
+  } else if (ands.length === 0) {
+    html += '<span class="chip empty">Sin requisitos AND. Esta materia se rige por el/los grupo(s) OR de abajo.</span>';
+  } else {
+    ands.forEach(p => {
+      const pm = matById[p];
+      html += '<span class="chip chip-up">#' + p + ' ' + pm.name + '</span>';
+    });
+  }
+  html += '</div>';
+
+  // --- Grupos OR (parte del plan oficial) ---
+  if (ors.length > 0) {
+    ors.forEach((group, idx) => {
+      const lbl = ors.length === 1
+        ? 'Una de las siguientes (OR)'
+        : 'Grupo OR ' + (idx + 1) + ' (al menos una)';
+      html += '<div class="viewer-h" style="margin-top:14px;">' + lbl + '</div>';
+      html += '<div class="chip-list">';
+      group.forEach(p => {
+        const pm = matById[p];
+        html += '<span class="chip chip-or">#' + p + ' ' + pm.name + '</span>';
+      });
+      html += '</div>';
+    });
+  }
+
+  // --- Cadena DESCENDENTE: materias que habilita ---
+  html += '<div class="viewer-h" style="margin-top:18px;"><span class="accent-down">↓ Cadena descendente</span> · materias que esta habilita</div>';
+  html += '<div class="chip-list">';
+  if (habilita.length === 0) {
+    html += '<span class="chip empty">Esta materia no es correlativa de ninguna otra</span>';
+  } else {
+    habilita.forEach(d => {
+      const dm = matById[d];
+      html += '<span class="chip chip-down">#' + d + ' ' + dm.name + '</span>';
+    });
+  }
+  html += '</div>';
+
+  html += '<div style="margin-top:14px;"><button class="btn" onclick="deselectMateria()">Cerrar selección</button></div>';
+  html += '</div>';
+  info.innerHTML = html;
+}
+
+function showAlert(msg, type) {
+  const al = document.getElementById('alerts');
+  const div = document.createElement('div');
+  div.className = 'alert alert-' + type;
+  div.textContent = msg;
+  al.appendChild(div);
+  setTimeout(() => { div.style.opacity = '0'; div.style.transition = 'opacity .3s'; }, 3500);
+  setTimeout(() => { if (div.parentNode) div.parentNode.removeChild(div); }, 3850);
+}
+
+/* ============================================================
+   EXPORTACIÓN (consulta / portabilidad — sin edición)
+   ============================================================ */
+function exportJSON() {
+  const json = JSON.stringify(C, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'plan2026_correlativas_v15-06.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showAlert('JSON descargado.', 'success');
+}
+
+function exportText() {
+  let txt = 'Correlativas Plan 2026 — Lic. en Psicología UNMdP — versión final 15/06\n';
+  txt += 'Exportado: ' + new Date().toLocaleString() + '\n';
+  txt += '='.repeat(60) + '\n\n';
+  M.forEach(m => {
+    const corrs = C[m.id] || [];
+    if (corrs.length === 0) return;
+    const ands = getAnds(corrs);
+    const ors = getOrGroups(corrs);
+    txt += '#' + m.id + ' ' + m.full + '\n';
+    if (ands.length > 0) {
+      txt += '  Requiere (AND): ' + ands.map(p => '#' + p + ' ' + matById[p].full).join(', ') + '\n';
+    }
+    ors.forEach((group, idx) => {
+      const label = ors.length === 1 ? '  Y al menos una de (OR)' : '  Grupo OR ' + (idx+1) + ' (al menos una)';
+      txt += label + ': ' + group.map(p => '#' + p + ' ' + matById[p].full).join(' | ') + '\n';
+    });
+    txt += '\n';
+  });
+  const blob = new Blob([txt], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'plan2026_correlativas_v15-06.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+  showAlert('Texto descargado.', 'success');
+}
+
+function openHelp(e) { if (e) e.preventDefault(); document.getElementById('helpModal').classList.add('show'); }
+function closeHelp() { document.getElementById('helpModal').classList.remove('show'); }
+
+/* ============================================================
+   INIT
+   ============================================================ */
+rebuildIndexes();
+renderArrows();
+updateNodosPrincipales();
+</script>
+</body>
+</html>
